@@ -17,6 +17,8 @@ from unittest import mock
 import runtime
 import stt
 import tasks_backend
+import widget
+from datetime import date
 
 
 class OrderTasksTest(unittest.TestCase):
@@ -117,12 +119,61 @@ class HttpAuthTest(unittest.TestCase):
         self.assertEqual(status, 200)
         done.assert_called_once_with("L", "T", False)
 
+    def test_query_token_only_on_widget_route(self) -> None:
+        runtime_only = {"Authorization": "Bearer runtime-secret"}
+        with mock.patch.object(widget.CACHE, "get", return_value={"header": "h", "card": "c", "expanded": "e"}):
+            status, payload = self.request("/device/widget?token=device-secret", runtime_only)
+            self.assertEqual((status, payload["card"]), (200, "c"))
+            status, _ = self.request("/device/widget?token=wrong", runtime_only)
+            self.assertEqual(status, 401)
+        with mock.patch.object(tasks_backend, "list_tasklists", return_value=[]):
+            status, _ = self.request("/device/lists?token=device-secret", runtime_only)
+        self.assertEqual(status, 401)
+
     def test_backend_error_is_reported(self) -> None:
         headers = {"Authorization": "Bearer runtime-secret", "X-Xangi-Device-Authorization": "Bearer device-secret"}
         with mock.patch.object(tasks_backend, "list_tasklists", side_effect=tasks_backend.TasksError("gog 失敗: x")):
             status, payload = self.request("/device/lists", headers)
         self.assertEqual(status, 502)
         self.assertIn("gog", payload["error"])
+
+
+class WidgetTest(unittest.TestCase):
+    TODAY = date(2026, 12, 6)
+
+    def task(self, title: str, due: str | None = None, position: str = "0") -> dict:
+        return {"id": title, "title": title, "status": "needsAction", "due": due, "position": position}
+
+    def test_order_and_counts(self) -> None:
+        tasks = [
+            self.task("なし"), self.task("未来", "2026-12-10"), self.task("今日", "2026-12-06"),
+            self.task("期限切れ", "2026-12-01"), self.task("明日", "2026-12-07"),
+        ]
+        result = widget.build_widget(tasks, self.TODAY)
+        self.assertEqual(result["header"], "Tasks 5件 期限切れ1 今日1")
+        self.assertEqual(result["card"].split("\n"), ["!12/1 期限切れ", "今日 今日", "明日 明日", "12/10 未来", "・なし"])
+
+    def test_limits(self) -> None:
+        tasks = [self.task("とても長いタスクの名前" * 5, "2026-12-06", str(i)) for i in range(20)]
+        result = widget.build_widget(tasks, self.TODAY)
+        for key in ("card", "expanded"):
+            lines = result[key].split("\n")
+            self.assertLessEqual(len(lines), widget.BODY_LINES)
+            self.assertLessEqual(len(result[key].encode()), widget.CONTAINER_MAX_BYTES)
+        self.assertEqual(result["card"].split("\n")[-1], "ほか12件")
+        width = max(sum(widget.char_px(c) for c in line) for line in result["card"].split("\n"))
+        self.assertLessEqual(width, widget.CARD_BODY_WIDTH)
+
+    def test_empty(self) -> None:
+        self.assertEqual(widget.build_widget([], self.TODAY)["card"], "未完了のタスクはありません")
+
+    def test_cache_and_invalidate(self) -> None:
+        calls = []
+        cache = widget.WidgetCache(lambda: calls.append(1) or [], ttl_sec=60)
+        cache.get(); cache.get()
+        self.assertEqual(len(calls), 1)
+        cache.invalidate(); cache.get()
+        self.assertEqual(len(calls), 2)
 
 
 class SttTest(unittest.TestCase):

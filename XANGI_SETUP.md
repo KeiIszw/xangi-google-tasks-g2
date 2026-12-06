@@ -47,6 +47,15 @@ BRIDGE_URL=http://<host>:18888/api/devices/xangi-google-tasks BRIDGE_TOKEN=<toke
   npm run pack:configured -- --output ./google-tasks-g2.ehpk
 ```
 
+ダッシュボード用ウィジェットを使う場合は、取得先の HTTPS URL も渡します。Even Hub の CLI（0.3.1 以降）はウィジェットの取得先に HTTPS を求めます。Tailscale Serve で tailnet 内だけに公開する例:
+
+```sh
+tailscale serve --bg --https=<port> --set-path / http://127.0.0.1:18888/api/devices/xangi-google-tasks
+WIDGET_URL=https://<host>.<tailnet>.ts.net:<port>/widget npm run pack:configured -- ...
+```
+
+ウィジェットは Even アプリ 2.5.0 以上が必要です（`min_sdk_version` 0.0.16）。token はアプリ起動時と設定保存時に Even アプリのストレージ（`gtasksWidgetToken`）へ書き込まれるので、インストール後に一度アプリを開いてからダッシュボードに追加してください。
+
 `app.json` の `package_id` は Even Hub 上で一意にする必要があります。EHPK には token が埋め込まれるため、他人に渡さないでください。
 
 スマホの Even アプリでこのアプリを開くと、接続先 URL と token を変更できます。保存した値は EHPK の埋め込み値より優先されます。

@@ -13,6 +13,8 @@ Even Realities G2 で Google Tasks を閲覧・操作するためのアプリと
 - リングの長押し中に話してタスクを追加（指を離すと確認画面）
 - 完了済み（直近30日）の表示切り替え
 
+- ダッシュボード用ウィジェット: 全リストの未完了タスクを「期限切れ → 今日 → 期日の近い順 → 期日なし」で表示し、件数と期限切れ・今日の数を見出しに出します（5分ごとに更新）
+
 タイトルやメモの編集は Google Tasks の公式アプリで行う想定です。
 
 ## 操作
@@ -30,6 +32,8 @@ G2 アプリ (g2/) ──HTTP──> xangi :18888 /api/devices/xangi-google-task
                                       ├─ gog CLI ──> Google Tasks API
                                       └─ Groq Whisper（音声追加の文字起こし）
 ```
+
+ウィジェットのデータは Even アプリ本体が HTTPS で取得し、Authorization ヘッダーを付けられないため、`/widget` に限り device token をクエリ `token` で受け付けます。
 
 Google の OAuth トークンは xangi を動かすマシンの gog キーリングに置いたままにし、G2 やスマホには渡しません。
 

@@ -21,6 +21,10 @@ device API（すべて JSON。/stt だけ入力が生 PCM）:
     POST /device/tasks/due      {list, id, due: "YYYY-MM-DD" | null}
     POST /device/tasks/delete   {list, id}
     POST /device/stt            (16kHz mono s16le PCM) -> {"text": "..."}
+    GET  /device/widget?token=  -> {"header", "card", "expanded"}（ダッシュボード用ウィジェット）
+   ウィジェットのデータは Even アプリ本体が取得し、Authorization ヘッダーを付けられない
+   （hub.evenrealities.com/docs/build/widgets）。そのため /widget に限り device token を
+   クエリ `token` でも受け付ける。他の経路ではクエリの token を認めない。
    device ingress は GET/POST だけを転送するため、更新・削除も POST で受ける。
 
 設定は server/.env（KEY=VALUE）から読み、親プロセスの環境変数を優先する。
@@ -44,6 +48,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import stt  # noqa: E402
 import tasks_backend  # noqa: E402
+import widget  # noqa: E402
 
 EXTENSION_ID = "xangi-google-tasks"
 VERSION = "0.1.0"
@@ -129,9 +134,13 @@ def handle_device(method: str, path: str, query: dict[str, list[str]], body: byt
             list_id = query.get("list", [""])[0]
             completed = query.get("completed", ["0"])[0] in {"1", "true"}
             return 200, {"tasks": tasks_backend.list_tasks(list_id, include_completed=completed)}
+        if method == "GET" and path == "/widget":
+            return 200, widget.CACHE.get()
         if method == "POST" and path == "/stt":
             return 200, {"text": stt.transcribe_pcm(body)}
         if method == "POST" and path.startswith("/tasks/"):
+            # G2 で操作した結果を、次のウィジェット更新にすぐ反映させる。
+            widget.CACHE.invalidate()
             data = _body_json(body)
             list_id = str(data.get("list", ""))
             task_id = str(data.get("id", ""))
@@ -191,6 +200,8 @@ def make_handler(runtime_token: str, device_token_getter: Callable[[], str]):
             # 2. G2 アプリの device token を確認する。
             auth = self.headers.get("X-Xangi-Device-Authorization", "")
             given = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+            if not given and parsed.path == "/device/widget":
+                given = urllib.parse.parse_qs(parsed.query).get("token", [""])[0].strip()
             expected = device_token_getter()
             if not expected or not hmac.compare_digest(given.encode(), expected.encode()):
                 self._send_json(401, {"error": "invalid device token"})

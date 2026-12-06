@@ -10,11 +10,12 @@ An Even Realities G2 app for viewing and editing Google Tasks, plus the xangi Ma
 - Delete tasks (with confirmation)
 - Hold the ring and speak to add a task (release to confirm)
 - Toggle completed tasks from the last 30 days
+- Dashboard widget: open tasks from all lists, overdue first, then today and upcoming (refreshed every 5 minutes)
 
 Titles and notes are edited in the official Google Tasks app.
 
 Gestures: scroll = select, tap = open/confirm, double tap = back (exit on the list screen), long press on the task screen = add by voice.
 
-The G2 app calls `http://<xangi-host>:18888/api/devices/xangi-google-tasks/*`; xangi forwards to `server/runtime.py`, which uses the `gog` CLI for Google Tasks and Groq Whisper for speech-to-text. Google OAuth tokens stay in the host's gog keyring.
+The G2 app calls `http://<xangi-host>:18888/api/devices/xangi-google-tasks/*`; xangi forwards to `server/runtime.py`, which uses the `gog` CLI for Google Tasks and Groq Whisper for speech-to-text. Google OAuth tokens stay in the host's gog keyring. The widget is fetched by the Even app over HTTPS without an Authorization header, so `/widget` alone also accepts the device token as a `token` query parameter.
 
 See [XANGI_SETUP.md](XANGI_SETUP.md) (Japanese) for setup. Tests: `cd server && python3 -m unittest`, `cd g2 && npm test`.

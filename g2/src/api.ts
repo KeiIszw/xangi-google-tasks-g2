@@ -8,6 +8,10 @@
 // ビルド時の VITE_BRIDGE_URL / VITE_BRIDGE_TOKEN は保存値がない時の初期値になる。
 
 const STORAGE_KEY = 'xangi-gtasks-g2-config-v1'
+// ダッシュボード用ウィジェットが読む token のキー。public/widget/manifest.json の
+// config.token.source.localStorage と同じ値にする。ウィジェットは Even アプリ本体が
+// 取得し Authorization ヘッダーを付けられないため、この値をクエリ token として送る。
+export const WIDGET_TOKEN_KEY = 'gtasksWidgetToken'
 // 1 リクエストの待ち上限（ミリ秒）。サーバー側の gog タイムアウト 25 秒より少し長くする。
 const REQUEST_TIMEOUT_MS = 30_000
 
@@ -55,11 +59,27 @@ export async function saveConfig(config: BridgeConfig, storage: EvenStorage | nu
   const value = JSON.stringify({ bridgeUrl: normalizeUrl(config.bridgeUrl), token: config.token.trim() })
   window.localStorage.setItem(STORAGE_KEY, value)
   await storage?.setLocalStorage(STORAGE_KEY, value).catch(() => false)
+  await storage?.setLocalStorage(WIDGET_TOKEN_KEY, config.token.trim()).catch(() => false)
 }
 
 export async function clearConfig(storage: EvenStorage | null): Promise<void> {
   window.localStorage.removeItem(STORAGE_KEY)
   await storage?.setLocalStorage(STORAGE_KEY, '').catch(() => false)
+  await storage?.setLocalStorage(WIDGET_TOKEN_KEY, '').catch(() => false)
+}
+
+/**
+ * ウィジェット用 token を現在の設定に合わせる。
+ * EHPK に埋め込んだ初期値だけで使っている場合は saveConfig が一度も呼ばれないため、
+ * 起動のたびに書き込んで、ウィジェットが「要設定」のまま止まらないようにする。
+ */
+export async function syncWidgetToken(storage: EvenStorage): Promise<void> {
+  const { token } = getConfig()
+  try {
+    if ((await storage.getLocalStorage(WIDGET_TOKEN_KEY)) !== token) await storage.setLocalStorage(WIDGET_TOKEN_KEY, token)
+  } catch (error) {
+    console.warn('Failed to sync widget token', error)
+  }
 }
 
 /** Even ストレージに保存済みの設定を WebView の localStorage へ戻す。 */

@@ -39,7 +39,7 @@ import {
   type DueOption,
 } from './view'
 
-const BUILD_LABEL = 'v0.1.2'
+const BUILD_LABEL = 'v0.2.0'
 // 操作が無い時に G2 の表示を消すまでの時間。常時表示は視界の邪魔になり電池も減るため。
 const AUTO_HIDE_MS = 30_000
 // 長押し録音中のドットアニメーション間隔。
@@ -55,6 +55,7 @@ type Screen = 'lists' | 'tasks' | 'menu' | 'due' | 'confirmDelete' | 'recording'
 const bridge = await waitForEvenAppBridge()
 const launchSource = await waitForLaunchSource(bridge)
 await api.hydrateConfig(bridge)
+await api.syncWidgetToken(bridge)
 mountCompanion(bridge, BUILD_LABEL)
 
 /** 起動元（G2 の app 一覧か、スマホのメニューか）を待つ。来なければ 'unknown'。 */

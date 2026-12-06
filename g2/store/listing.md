@@ -40,6 +40,11 @@ Requires your own bridge server (xangi-google-tasks) connected to Google Tasks. 
 - g2-microphone: G2 microphone audio is used to add a task by voice while the ring is held.
 - network: The app connects to your xangi-google-tasks bridge to read and edit Google Tasks.
 
+## リリースノート v0.2.0
+
+- ja: ダッシュボード用ウィジェットを追加（期限切れ・今日・近い期日のタスクを表示）。
+- en: Added a dashboard widget showing overdue, today's and upcoming tasks.
+
 ## リリースノート v0.1.2
 
 - ja: 操作記号のタップ・長押しを白丸（○）に変更。

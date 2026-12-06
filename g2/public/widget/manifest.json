@@ -1,0 +1,39 @@
+{
+  "layout": "layout.json",
+  "icon": "icon.png",
+  "config": {
+    "token": {
+      "type": "string",
+      "source": { "localStorage": "gtasksWidgetToken" },
+      "required": true
+    }
+  },
+  "interval": { "seconds": 300 },
+  "data": {
+    "interval": 300,
+    "endpoint": "https://example.invalid/widget",
+    "request": {
+      "method": "GET",
+      "url": "https://example.invalid/widget",
+      "query": { "token": { "from": "config.token" } }
+    },
+    "responseMap": {
+      "header": "$.header",
+      "card": "$.card",
+      "expanded": "$.expanded"
+    }
+  },
+  "defaultData": {
+    "config": { "token": "unset" },
+    "response": {
+      "header": "Google Tasks",
+      "card": "読込中",
+      "expanded": "読込中"
+    }
+  },
+  "bindings": {
+    "header": { "from": "data.header" },
+    "body": { "from": "data.card" },
+    "wide": { "from": "data.expanded" }
+  }
+}
