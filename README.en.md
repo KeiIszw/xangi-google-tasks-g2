@@ -10,7 +10,7 @@ An Even Realities G2 app for viewing and editing Google Tasks, plus the xangi Ma
 - Delete tasks (with confirmation)
 - Hold the ring and speak to add a task (release to confirm)
 - Toggle completed tasks from the last 30 days
-- Dashboard widget: open tasks from all lists, overdue first, then today and upcoming (refreshed every 5 minutes)
+- Dashboard widget: open tasks from all lists in the same order as the app (refreshed every 5 minutes)
 
 Titles and notes are edited in the official Google Tasks app.
 

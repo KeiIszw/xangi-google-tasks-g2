@@ -1,7 +1,8 @@
 """Even Hub ダッシュボード用ウィジェットの表示文字列を作る。
 
 runtime.py の GET /device/widget から呼ばれ、全リストの未完了タスクを
-「期限切れ → 今日 → 期日の近い順 → 期日なし」で並べた表示済みテキストを返す。
+G2 アプリのタスク一覧と同じ順（リストの並び順、各リスト内は Google Tasks の並び順で
+子タスクは親の直後）に並べた表示済みテキストを返す。
 ウィジェットは Even アプリが一定間隔で取得し、文字列をそのままテキストコンテナに
 流し込むだけなので（書式やロジックはバックエンドで済ませる仕様）、ここで
 行ごとの幅と全体のバイト数を上限内に収める。
@@ -79,29 +80,18 @@ def due_prefix(due: str | None, today: date) -> str:
     return f"{'!' if target < today else ''}{target.month}/{target.day}"
 
 
-def sort_key(task: dict[str, Any], today: date) -> tuple[int, str, str]:
-    """期限切れ(0) → 今日(1) → 未来の期日(2) → 期日なし(3) の順。同じ区分は期日、次に並び順。"""
-    due = task.get("due")
-    if not due:
-        return (3, "", task.get("position", ""))
-    if due < today.isoformat():
-        return (0, due, task.get("position", ""))
-    if due == today.isoformat():
-        return (1, due, task.get("position", ""))
-    return (2, due, task.get("position", ""))
-
-
 def build_widget(tasks: list[dict[str, Any]], today: date) -> dict[str, str]:
     """未完了タスクから見出し・card 本文・expanded 本文を作る。
 
     Args:
-        tasks: 全リストの未完了タスク（normalize_task 形式）。
+        tasks: 全リストの未完了タスク（list_tasks の返す順のまま、depth 付き）。
         today: 期日判定に使う日付（ホストのローカル日付）。
 
     Returns:
         {"header": str, "card": str, "expanded": str}。各値は CONTAINER_MAX_BYTES 以内。
     """
-    ordered = sorted(tasks, key=lambda task: sort_key(task, today))
+    # 並べ替えない。G2 アプリと同じ順を保つため、load_open_tasks の順をそのまま使う。
+    ordered = tasks
     overdue = sum(1 for task in ordered if task.get("due") and task["due"] < today.isoformat())
     due_today = sum(1 for task in ordered if task.get("due") == today.isoformat())
     counts = [f"{len(ordered)}件"]
@@ -116,8 +106,12 @@ def build_widget(tasks: list[dict[str, Any]], today: date) -> dict[str, str]:
             return "未完了のタスクはありません"
         lines = []
         for task in ordered[:BODY_LINES]:
-            prefix = due_prefix(task.get("due"), today)
-            lines.append(fit_line(f"{prefix} {task['title']}" if prefix else f"・{task['title']}", width))
+            # G2 アプリの一覧と同じく、期日はタイトルの後ろに置き、子タスクは字下げする。
+            indent = "  " if task.get("depth") else ""
+            due = due_prefix(task.get("due"), today)
+            due_width = sum(char_px(ch) for ch in f" {due}") if due else 0
+            title = fit_line(f"{indent}・{task['title']}", width - due_width)
+            lines.append(f"{title} {due}" if due else title)
         if len(ordered) > BODY_LINES:
             # 入りきらない件数を最終行で示す（9 行目を置き換える）。
             lines[-1] = f"ほか{len(ordered) - BODY_LINES + 1}件"

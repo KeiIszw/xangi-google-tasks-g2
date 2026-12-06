@@ -42,8 +42,8 @@ Requires your own bridge server (xangi-google-tasks) connected to Google Tasks. 
 
 ## リリースノート v0.2.0
 
-- ja: ダッシュボード用ウィジェットを追加（期限切れ・今日・近い期日のタスクを表示）。
-- en: Added a dashboard widget showing overdue, today's and upcoming tasks.
+- ja: ダッシュボード用ウィジェットを追加（未完了タスクをアプリと同じ順で表示）。
+- en: Added a dashboard widget showing open tasks in the app order.
 
 ## リリースノート v0.1.2
 

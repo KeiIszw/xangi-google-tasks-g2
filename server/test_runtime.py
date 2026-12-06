@@ -151,7 +151,12 @@ class WidgetTest(unittest.TestCase):
         ]
         result = widget.build_widget(tasks, self.TODAY)
         self.assertEqual(result["header"], "Tasks 5件 期限切れ1 今日1")
-        self.assertEqual(result["card"].split("\n"), ["!12/1 期限切れ", "今日 今日", "明日 明日", "12/10 未来", "・なし"])
+        # 並べ替えず、渡された順（G2 アプリと同じ順）のまま表示する。
+        self.assertEqual(result["card"].split("\n"), ["・なし", "・未来 12/10", "・今日 今日", "・期限切れ !12/1", "・明日 明日"])
+
+    def test_child_task_is_indented(self) -> None:
+        child = {**self.task("子", "2026-12-06"), "depth": 1}
+        self.assertEqual(widget.build_widget([self.task("親"), child], self.TODAY)["card"].split("\n"), ["・親", "  ・子 今日"])
 
     def test_limits(self) -> None:
         tasks = [self.task("とても長いタスクの名前" * 5, "2026-12-06", str(i)) for i in range(20)]
