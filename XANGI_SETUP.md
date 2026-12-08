@@ -65,3 +65,39 @@ WIDGET_URL=https://<host>.<tailnet>.ts.net:<port>/widget npm run pack:configured
 - タスクのデータは Google Tasks にだけあり、この拡張は保存しません
 - 設定は `server/.env`（このリポジトリ内、git 管理外）
 - 削除したタスクは Google Tasks のゴミ箱に入らず、元に戻せません
+
+## gog の認証が 7 日で切れる問題と永続化
+
+### 原因
+
+Google Cloud の OAuth 同意画面（Google Auth Platform →「対象」）の公開ステータスが **「テスト中（Testing）」** のままだと、発行されたリフレッシュトークンは **7 日間で自動的に失効**します。
+
+失効すると `gog` の呼び出しが次のエラーで失敗し、Google Tasks の閲覧・操作ができなくなります（Calendar や Gmail など `gog` の他サービスも同様に失敗します）。
+
+```text
+oauth2: "invalid_grant" "Token has been expired or revoked."
+```
+
+### 永続化手順
+
+OAuth アプリの公開ステータスを **「本番環境（In production）」** に切り替え、その後に `gog` を再ログインします。
+
+1. **ブランディングの必須項目を設定する**
+   - Google Cloud Console の「Google Auth Platform」→「ブランディング」を開く。
+   - アプリ名・ユーザーサポートメール・デベロッパー連絡先メールに加え、**ホームページ URL**・**プライバシーポリシー URL**・**承認済みドメイン**を入力して保存する（これらが空欄だと「アプリを公開」ボタンが押せない）。
+   - 公開サイトがない場合は、GitHub Pages などに簡単な案内ページとプライバシーポリシーを置き、その URL とドメイン（例: `<user>.github.io`、小文字で一致させる）を指定できる。
+2. **公開ステータスを「本番環境」へ切り替える**
+   - 「対象（Audience）」ページで「アプリを公開」を押し、公開ステータスを「本番環境」にする。
+   - 自分だけで使う場合（上限 100 ユーザー以内）は、Google の審査（Verification）を完了しなくても切り替えられる。初回ログイン時に未確認アプリの警告画面が出るため、「詳細」→「（アプリ名）に移動」で続行する。
+3. **本番環境化後に `gog` を再ログインする（必須）**
+   - テスト中に発行済みのトークンは本番化しても 7 日で切れるため、切り替え後に `--force-consent` を付けて新しいリフレッシュトークンを取得し直す。
+
+```sh
+gog auth add <your-account@gmail.com> --services tasks --remote --step 1 --force-consent
+# 表示された認証 URL をブラウザで開いて承認し、リダイレクト先 URL を使って --step 2 を実行する
+```
+
+他のサービスも併用している場合は `--services gmail,drive,calendar,tasks` のようにまとめて指定する。
+
+4. **更新を確認する**
+   - `gog auth list` でトークンの作成日時が本番環境化後の時刻に更新されたことと、`gog tasks lists list` が成功することを確認する。

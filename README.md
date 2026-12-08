@@ -1,4 +1,4 @@
-# xangi-google-tasks
+# xangi-google-tasks-g2
 
 [English](README.en.md)
 
@@ -35,9 +35,9 @@ G2 アプリ (g2/) ──HTTP──> xangi :18888 /api/devices/xangi-google-task
 
 ウィジェットのデータは Even アプリ本体が HTTPS で取得し、Authorization ヘッダーを付けられないため、`/widget` に限り device token をクエリ `token` で受け付けます。
 
-Google の OAuth トークンは xangi を動かすマシンの gog キーリングに置いたままにし、G2 やスマホには渡しません。
+Google の OAuth トークンは xangi を動かすマシンの gog キーリングに置いたままにし、G2 やスマホには渡しません。なお、Google Cloud の OAuth 同意画面が「テスト中」のままだとトークンが 7 日で失効するため、継続運用する場合は本番環境へ切り替えて再ログインしてください。
 
-セットアップは [XANGI_SETUP.md](XANGI_SETUP.md) を参照してください。
+セットアップと gog トークンの永続化手順は [XANGI_SETUP.md](XANGI_SETUP.md) を参照してください。
 
 ## 開発
 

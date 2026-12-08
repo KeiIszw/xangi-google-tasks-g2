@@ -1,4 +1,4 @@
-# xangi-google-tasks
+# xangi-google-tasks-g2
 
 [日本語](README.md)
 
@@ -18,4 +18,4 @@ Gestures: scroll = select, tap = open/confirm, double tap = back (exit on the li
 
 The G2 app calls `http://<xangi-host>:18888/api/devices/xangi-google-tasks/*`; xangi forwards to `server/runtime.py`, which uses the `gog` CLI for Google Tasks and Groq Whisper for speech-to-text. Google OAuth tokens stay in the host's gog keyring. The widget is fetched by the Even app over HTTPS without an Authorization header, so `/widget` alone also accepts the device token as a `token` query parameter.
 
-See [XANGI_SETUP.md](XANGI_SETUP.md) (Japanese) for setup. Tests: `cd server && python3 -m unittest`, `cd g2 && npm test`.
+See [XANGI_SETUP.md](XANGI_SETUP.md) (Japanese) for setup, including how to avoid Google OAuth's 7-day refresh token expiration in Testing mode by publishing the OAuth app to Production and re-authenticating `gog`. Tests: `cd server && python3 -m unittest`, `cd g2 && npm test`.
