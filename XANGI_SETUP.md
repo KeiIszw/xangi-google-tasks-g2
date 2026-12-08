@@ -60,6 +60,10 @@ WIDGET_URL=https://<host>.<tailnet>.ts.net:<port>/widget npm run pack:configured
 
 スマホの Even アプリでこのアプリを開くと、接続先 URL と token を変更できます。保存した値は EHPK の埋め込み値より優先されます。
 
+## 4. 操作スキルの導入
+
+xangi からこの拡張のセットアップ・稼働確認・EHPK ビルドを依頼したい場合は、同梱の [skills/xs-xangi-google-tasks/SKILL.md](skills/xs-xangi-google-tasks/SKILL.md) を、会話が使うワークスペースの `skills/xs-xangi-google-tasks/SKILL.md` へコピーしてください。同名スキルが既にある場合は、上書き前に内容を比較します。
+
 ## データと保存先
 
 - タスクのデータは Google Tasks にだけあり、この拡張は保存しません

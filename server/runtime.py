@@ -51,7 +51,7 @@ import tasks_backend  # noqa: E402
 import widget  # noqa: E402
 
 EXTENSION_ID = "xangi-google-tasks"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 # JSON 本文の上限。タスク操作の本文は数百バイトなので 64KiB で十分。
 JSON_BODY_MAX_BYTES = 64 * 1024
 
