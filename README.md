@@ -14,7 +14,11 @@ Even Realities G2 で Google Tasks を閲覧・操作するためのアプリと
 | --- | --- |
 | ![タスク操作メニュー](docs/screenshots/action-menu.png) | ![期日変更](docs/screenshots/due-picker.png) |
 
-※ EvenHub Simulator 上でサンプルデータを使って撮影した画面です。
+| ダッシュボード用ウィジェット（expanded） |
+| --- |
+| ![ダッシュボード用ウィジェット](docs/screenshots/widget.png) |
+
+※ EvenHub Simulator 上でサンプルデータを使って撮影した画面です（ウィジェットは `public/widget/layout.json` とサーバー出力をシミュレータ上で再現した表示です）。
 
 ## 主な機能
 

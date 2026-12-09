@@ -14,7 +14,11 @@ An Even Realities G2 app for viewing and editing Google Tasks, plus the [xangi](
 | --- | --- |
 | ![Action menu](docs/screenshots/action-menu.png) | ![Due date picker](docs/screenshots/due-picker.png) |
 
-Captured on EvenHub Simulator with sample data.
+| Dashboard widget (expanded) |
+| --- |
+| ![Dashboard widget](docs/screenshots/widget.png) |
+
+Captured on EvenHub Simulator with sample data (the widget preview renders `public/widget/layout.json` and the server's `/widget` output on the simulator).
 
 ## Features
 
