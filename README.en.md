@@ -4,6 +4,18 @@
 
 An Even Realities G2 app for viewing and editing Google Tasks, plus the [xangi](https://github.com/karaage0703/xangi) Managed Extension it connects to. The server uses only the Python standard library.
 
+## Screenshots
+
+| Task lists | Tasks |
+| --- | --- |
+| ![Task lists](docs/screenshots/lists.png) | ![Tasks](docs/screenshots/tasks.png) |
+
+| Action menu | Due date picker |
+| --- | --- |
+| ![Action menu](docs/screenshots/action-menu.png) | ![Due date picker](docs/screenshots/due-picker.png) |
+
+Captured on EvenHub Simulator with sample data.
+
 ## Features
 
 - Browse task lists and tasks (due dates, overdue `!`, indented subtasks)

@@ -4,6 +4,18 @@
 
 Even Realities G2 で Google Tasks を閲覧・操作するためのアプリと、その接続先になる [xangi](https://github.com/karaage0703/xangi) Managed Extension です。サーバー側は Python 標準ライブラリだけで動きます。
 
+## 動作画面
+
+| タスクリスト一覧 | タスク一覧 |
+| --- | --- |
+| ![タスクリスト一覧](docs/screenshots/lists.png) | ![タスク一覧](docs/screenshots/tasks.png) |
+
+| タスク操作メニュー | 期日変更 |
+| --- | --- |
+| ![タスク操作メニュー](docs/screenshots/action-menu.png) | ![期日変更](docs/screenshots/due-picker.png) |
+
+※ EvenHub Simulator 上でサンプルデータを使って撮影した画面です。
+
 ## 主な機能
 
 - タスクリストの一覧とタスク一覧の閲覧（期日、期限切れの `!`、子タスクの字下げを表示）
