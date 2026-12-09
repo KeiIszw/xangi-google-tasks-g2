@@ -2,12 +2,12 @@
   "schemaVersion": 2,
   "id": "xangi-google-tasks",
   "displayName": "xangi-google-tasks",
-  "description": "Lets an Even G2 app view and edit Google Tasks through the parent xangi device ingress.",
+  "description": "Even Realities G2 から xangi の device ingress 経由で Google Tasks を閲覧・操作するための拡張です。",
   "permissions": [
-    "accept authenticated Even G2 requests through the parent xangi device ingress",
-    "run the local gog CLI to read and modify Google Tasks",
-    "send recorded G2 audio to the Groq speech-to-text API",
-    "read server/.env for local settings"
+    "親 xangi の device ingress 経由で認証済みの Even G2 リクエストを受け付ける",
+    "ローカルの gog CLI を実行して Google Tasks を読み書きする",
+    "G2 で録音した音声を Groq 音声認識 API へ送信する",
+    "ローカル設定を読み込むため server/.env を参照する"
   ],
   "version": "0.2.1",
   "entrypoint": "scripts/xangi-extension",
