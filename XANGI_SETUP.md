@@ -5,7 +5,7 @@
 - xangi の device ingress が有効で、G2 を使うスマホから xangi の Web ポート（既定 18888）に Tailscale で届くこと
 - `gog` が Tasks の権限付きで認証済みであること（`gog auth list` の services に `tasks`）
 - 音声追加を使う場合は Groq の API キー
-- 動作確認した xangi: 2026-11-27 時点の `local/patches`（device ingress 対応版）
+- xangi 本体: device ingress（manifest の `deviceIngress` 宣言）に対応した版
 
 ## 1. サーバー設定
 
